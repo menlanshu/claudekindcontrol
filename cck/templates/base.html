@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=758">
+{# JS off: plain meta refresh. JS on: the long poll below reloads only when
+   something actually changed, which is what keeps the e-ink from flashing. #}
+<noscript><meta http-equiv="refresh" content="{{ cfg.meta_refresh_seconds }}"></noscript>
+<meta http-equiv="refresh" content="{{ cfg.safety_refresh_seconds }}">
+<title>{% block title %}cck{% endblock %}</title>
+<link rel="stylesheet" href="/static/kindle.css">
+</head>
+<body>
+<div class="bar">
+  <h1><a href="/">cck</a></h1>
+  <span class="right">{% block barright %}{% endblock %}</span>
+</div>
+{% block content %}{% endblock %}
+<script type="text/javascript">
+/* Reload only when the server's change counter moves. Everything is wrapped
+   in try/catch: on this browser a script error must never cost us the page. */
+(function () {
+  try {
+    var seq = {{ change_seq }};
+    var fails = 0;
+    function poll() {
+      var x = new XMLHttpRequest();
+      x.open("GET", "/api/changed?since=" + seq, true);
+      x.onreadystatechange = function () {
+        if (x.readyState != 4) return;
+        if (x.status == 200) {
+          fails = 0;
+          try {
+            var d = window.JSON ? JSON.parse(x.responseText)
+                                : eval("(" + x.responseText + ")");
+            /* != not >: the server may have restarted and reset the count. */
+            if (d && d.seq != seq) { window.location.reload(); return; }
+          } catch (e) {}
+        } else {
+          fails++;
+        }
+        /* Back off when the bridge is down so a sleeping Kindle does not
+           hammer a dead port on wake. */
+        setTimeout(poll, fails > 3 ? 30000 : 2000);
+      };
+      x.send(null);
+    }
+    setTimeout(poll, 1000);
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

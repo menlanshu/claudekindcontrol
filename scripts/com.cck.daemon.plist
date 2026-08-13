@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd agent for the cck bridge on macOS.
+
+    cp scripts/com.cck.daemon.plist ~/Library/LaunchAgents/
+    # edit the paths below to wherever you cloned this
+    launchctl load ~/Library/LaunchAgents/com.cck.daemon.plist
+
+  macOS prompts once to allow incoming connections; accept it or the Kindle
+  cannot reach the port.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.cck.daemon</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/CHANGEME/claudekindcontrol/bin/cckd</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/CHANGEME/claudekindcontrol</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/cckd.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/cckd.err</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- Homebrew tmux is not on launchd's default PATH. -->
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+</dict>
+</plist>

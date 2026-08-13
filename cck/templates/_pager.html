@@ -1,0 +1,12 @@
+<div class="row">
+  {% if page + 1 < total_pages %}
+    <a class="btn half" href="?p={{ page + 1 }}">&#9664; Older</a>
+  {% else %}
+    <span class="btn half meta">start</span>
+  {% endif %}
+  {% if page > 0 %}
+    <a class="btn half" href="?p={{ page - 1 }}">Newer &#9654;</a>
+  {% else %}
+    <span class="btn half meta">newest</span>
+  {% endif %}
+</div>

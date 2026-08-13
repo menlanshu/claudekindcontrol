@@ -1,0 +1,106 @@
+/* cck stylesheet for the Kindle Paperwhite experimental browser.
+ *
+ * Hard constraints this file works around, all of them device bugs rather
+ * than taste:
+ *   - the browser forces underlines on links, so removing them needs !important
+ *   - a box-shadow that extends past the viewport expands the layout
+ *   - internal scrollable blocks swallow the page-turn gesture, so nothing
+ *     here may ever become a scroll container
+ *   - only 16 grey levels, and anything lighter than #666 is unreadable
+ *   - no webfonts: they cost a repaint and add nothing on e-ink
+ * Viewport is 758 x 897 CSS px at 212ppi.
+ */
+
+* { box-shadow: none !important; -webkit-box-shadow: none !important; }
+
+body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 21px;
+  line-height: 1.5;
+  color: #000;
+  background: #fff;
+  margin: 0;
+  padding: 0 14px 40px 14px;
+}
+
+a { color: #000; text-decoration: none !important; }
+
+h1 { font-size: 26px; margin: 12px 0 6px 0; }
+h2 { font-size: 23px; margin: 10px 0 4px 0; }
+h3 { font-size: 22px; margin: 8px 0 2px 0; }
+p  { margin: 6px 0; }
+ul { margin: 6px 0; padding-left: 26px; }
+
+/* Never a scroll container: wrap hard instead, however ugly the break. */
+pre, code {
+  font-family: "Courier New", monospace;
+  font-size: 18px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  word-break: break-all;
+  overflow: visible;
+}
+pre { background: #eee; border-left: 4px solid #000; margin: 6px 0; padding: 6px 8px; }
+code { background: #eee; }
+
+/* Header bar */
+.bar { border-bottom: 3px solid #000; margin-bottom: 10px; padding-bottom: 6px; }
+.bar h1 { display: inline; }
+.bar .right { float: right; font-size: 19px; padding-top: 8px; }
+
+/* Tap targets. 64px minimum: a fingertip on a 212ppi screen is imprecise and
+ * a mis-tap here can approve a tool call. */
+.btn {
+  display: block;
+  min-height: 64px;
+  line-height: 60px;
+  border: 3px solid #000;
+  text-align: center;
+  font-size: 23px;
+  font-weight: bold;
+  margin: 8px 0;
+  padding: 0 10px;
+  background: #fff;
+}
+.btn.solid { background: #000; color: #fff; }
+.btn.half { width: 47%; float: left; margin-right: 3%; }
+.row { overflow: hidden; }
+.row:after { content: ""; display: table; clear: both; }
+
+/* Cards */
+.card { border: 3px solid #000; margin: 12px 0; padding: 8px 10px; }
+.card.pending { border-width: 5px; }
+.card h2 { margin-top: 0; }
+.meta { font-size: 18px; color: #666; }
+
+/* Transcript entries */
+.entry { margin: 12px 0; border-bottom: 1px solid #666; padding-bottom: 8px; }
+.entry .who { font-weight: bold; font-size: 19px; text-transform: uppercase; }
+.entry.user { border-left: 6px solid #000; padding-left: 10px; }
+.entry.tool { font-size: 19px; }
+.entry.tool .who { text-transform: none; }
+.entry.err .who { text-decoration: underline; }
+.entry.think { color: #666; font-size: 19px; }
+
+/* Forms */
+textarea {
+  width: 97%;
+  font-size: 21px;
+  font-family: Helvetica, Arial, sans-serif;
+  border: 3px solid #000;
+  padding: 6px;
+}
+input[type=submit] {
+  width: 100%;
+  min-height: 64px;
+  font-size: 23px;
+  font-weight: bold;
+  border: 3px solid #000;
+  background: #000;
+  color: #fff;
+}
+.keys a { display: inline-block; min-width: 76px; min-height: 52px; line-height: 48px;
+          border: 3px solid #000; text-align: center; margin: 4px 6px 4px 0; font-size: 20px; }
+
+.empty { text-align: center; margin-top: 60px; color: #666; }
+.footnote { font-size: 17px; color: #666; margin-top: 20px; }

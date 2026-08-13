@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}cck - {{ pendings|length }} waiting{% endblock %}
+{% block barright %}{{ now }}{% endblock %}
+{% block content %}
+
+{% if pendings %}
+<h2>Waiting for you ({{ pendings|length }})</h2>
+{% for p in pendings %}
+<div class="card pending">
+  <h2>{{ p.tool_name }}</h2>
+  <div class="meta">{{ p.project }} &middot; {{ p.age_seconds }}s ago</div>
+  <pre>{{ p.summary }}</pre>
+  <div class="row">
+    <a class="btn half solid" href="/approve/{{ p.tool_use_id }}?d=allow&amp;n={{ nonce }}">Approve</a>
+    <a class="btn half" href="/approve/{{ p.tool_use_id }}?d=deny&amp;n={{ nonce }}">Reject</a>
+  </div>
+  <a class="btn" href="/approve/{{ p.tool_use_id }}/reason">Reject with reason&hellip;</a>
+</div>
+{% endfor %}
+{% endif %}
+
+<h2>Sessions</h2>
+{% if not sessions %}
+<p class="empty">No Claude Code sessions found in<br><code>{{ cfg.claude_projects_dir }}</code></p>
+{% endif %}
+{% for s in sessions %}
+<div class="card">
+  <a href="/s/{{ s.session_id }}">
+    <b>{{ s.project }}</b>{% if s.git_branch %} <span class="meta">[{{ s.git_branch }}]</span>{% endif %}
+    {% if s.live %} &#9679; live{% endif %}
+    {% if s.status %} &middot; {{ s.status }}{% endif %}
+    <div>{{ s.title }}</div>
+    <div class="meta">{{ s.ago }} &middot; {{ s.entry_count }} rows{% if s.pane %} &middot; pane {{ s.pane }}{% endif %}</div>
+  </a>
+</div>
+{% endfor %}
+
+<p class="footnote">cck {{ version }} &middot; refreshes when something changes</p>
+{% endblock %}

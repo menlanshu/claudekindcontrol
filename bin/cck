@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Start a Claude Code session inside a named tmux session so that cck can type
+# into it. Everything else about using Claude Code is unchanged: this attaches
+# you to the pane exactly as if you had run `claude` directly.
+#
+#   cck              # in your project directory
+#   cck --resume     # any claude arguments are passed straight through
+#
+set -euo pipefail
+
+if ! command -v tmux >/dev/null 2>&1; then
+  echo "cck: tmux is not installed (apt install tmux / brew install tmux)" >&2
+  exit 1
+fi
+
+CCK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PREFIX="$(python3 -c "import sys; sys.path.insert(0,'$CCK_DIR'); from cck import config; print(config.load().tmux_prefix)")"
+
+# Name the session after the directory, with a short hash so that two
+# checkouts of the same project name do not collide.
+BASE="$(basename "$PWD" | tr -c 'a-zA-Z0-9_-' '-')"
+HASH="$(printf '%s' "$PWD" | cksum | cut -d' ' -f1)"
+SESSION="${PREFIX}${BASE}-${HASH:0:6}"
+
+# The hooks authenticate to the bridge with this; exporting it here means the
+# hook config can reference $CCK_TOKEN instead of embedding the secret.
+CCK_TOKEN="$(python3 -c "import sys; sys.path.insert(0,'$CCK_DIR'); from cck import config; print(config.load().token)")"
+export CCK_TOKEN
+
+# -A attaches to the session if it already exists, so running cck twice in the
+# same directory reconnects rather than starting a second Claude.
+exec tmux new-session -A -s "$SESSION" -e "CCK_TOKEN=$CCK_TOKEN" -- claude "$@"

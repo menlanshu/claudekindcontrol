@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ session.project }} - cck{% endblock %}
+{% block barright %}p{{ page + 1 }}/{{ total_pages }}{% endblock %}
+{% block content %}
+
+<div class="card">
+  <b>{{ session.project }}</b>{% if session.git_branch %} <span class="meta">[{{ session.git_branch }}]</span>{% endif %}
+  <div class="meta">{{ session.cwd }}</div>
+  {% if pane %}<div class="meta">tmux pane {{ pane }}</div>
+  {% else %}<div class="meta">no tmux pane matched &mdash; replies disabled</div>{% endif %}
+</div>
+
+{% if sent %}<div class="card"><b>Sent.</b></div>{% endif %}
+{% if error %}<div class="card"><b>{{ error }}</b></div>{% endif %}
+
+{% include "_pager.html" %}
+
+{% for e in entries %}
+  {% if e.kind == "user" %}
+    <div class="entry user"><div class="who">You</div>{{ e.html|safe }}</div>
+  {% elif e.kind == "assistant" %}
+    <div class="entry"><div class="who">Claude</div>{{ e.html|safe }}</div>
+  {% elif e.kind == "thinking" %}
+    <div class="entry think">
+      <div class="who">&middot; thinking ({{ e.body|length }} chars)</div>
+      {% if e.expanded %}<pre>{{ e.body }}</pre>
+      {% else %}<a href="?p={{ page }}&amp;x={{ e.uuid }}">show</a>{% endif %}
+    </div>
+  {% elif e.kind == "tool_use" %}
+    <div class="entry tool"><div class="who">&#9656; {{ e.title }}</div><pre>{{ e.shown }}</pre></div>
+  {% elif e.kind == "tool_result" %}
+    <div class="entry tool {% if e.is_error %}err{% endif %}">
+      <div class="who">{% if e.is_error %}&#9888; error{% else %}&#8627; result{% endif %}</div>
+      <pre>{{ e.shown }}</pre>
+      {% if e.truncated and not e.expanded %}<a href="?p={{ page }}&amp;x={{ e.uuid }}">show all ({{ e.body|length }} chars)</a>{% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
+
+{% include "_pager.html" %}
+
+{% if pane %}
+<h2>Reply</h2>
+<form method="post" action="/s/{{ session.session_id }}/send">
+  <input type="hidden" name="n" value="{{ nonce }}">
+  <textarea name="text" rows="4"></textarea>
+  <input type="submit" value="Send to session">
+</form>
+<div class="keys">
+  {% for k in keys %}
+  <a href="/s/{{ session.session_id }}/key/{{ k }}?n={{ nonce }}">{{ k }}</a>
+  {% endfor %}
+</div>
+<p class="footnote">Esc interrupts. 1/2/3 pick options in a terminal menu.</p>
+{% endif %}
+{% endblock %}

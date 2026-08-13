@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Run the cck bridge server.
+
+Usage: cckd [--port N] [--bind ADDR] [--print-url]
+"""
+
+from __future__ import annotations
+
+import argparse
+import socket
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from werkzeug.serving import make_server  # noqa: E402
+
+from cck import __version__, config  # noqa: E402
+from cck.server import create_app  # noqa: E402
+
+
+def lan_ip() -> str:
+    """Best guess at the address the Kindle should point at.
+
+    Opening a UDP socket to a public address never sends a packet but makes
+    the kernel pick the interface it would route over, which is the one the
+    Kindle can reach.
+    """
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.connect(("8.8.8.8", 80))
+        return sock.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        sock.close()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="cck bridge server")
+    parser.add_argument("--port", type=int)
+    parser.add_argument("--bind")
+    parser.add_argument("--print-url", action="store_true", help="print the URL and exit")
+    args = parser.parse_args()
+
+    cfg = config.load()
+    if args.port:
+        cfg.port = args.port
+    if args.bind:
+        cfg.bind = args.bind
+
+    url = f"http://{lan_ip()}:{cfg.port}/?k={cfg.token}"
+    if args.print_url:
+        print(url)
+        return 0
+
+    app = create_app(cfg)
+    # threaded=True is not optional: a held permission request occupies its
+    # thread for up to approval_hold_seconds, and the Kindle still has to be
+    # able to load the page that answers it.
+    server = make_server(cfg.bind, cfg.port, app, threaded=True)
+
+    print(f"cck {__version__} listening on {cfg.bind}:{cfg.port}")
+    print(f"transcripts: {cfg.claude_projects_dir}")
+    print(f"config:      {config.config_path()}")
+    print()
+    print("Bookmark this on the Kindle:")
+    print(f"  {url}")
+    print()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nstopping")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,28 @@
+# systemd user unit for the cck bridge (WSL2 and Linux).
+#
+#   mkdir -p ~/.config/systemd/user
+#   cp scripts/cckd.service ~/.config/systemd/user/
+#   # edit WorkingDirectory below to wherever you cloned this
+#   systemctl --user daemon-reload && systemctl --user enable --now cckd
+#
+# In WSL2, systemd must be enabled first: put
+#   [boot]
+#   systemd=true
+# in /etc/wsl.conf, then `wsl --shutdown`. To keep the service alive after you
+# close every terminal, run: sudo loginctl enable-linger $USER
+
+[Unit]
+Description=cck - Claude Kindle Control bridge
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/claudekindcontrol
+ExecStart=%h/claudekindcontrol/bin/cckd
+Restart=on-failure
+RestartSec=5
+# tmux control needs the same session bus and TMUX_TMPDIR as your shell.
+Environment=TMUX_TMPDIR=/tmp
+
+[Install]
+WantedBy=default.target

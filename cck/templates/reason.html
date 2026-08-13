@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Reject - cck{% endblock %}
+{% block content %}
+<div class="card pending">
+  <h2>{{ p.tool_name }}</h2>
+  <pre>{{ p.summary }}</pre>
+</div>
+<form method="post" action="/approve/{{ p.tool_use_id }}/reason">
+  <input type="hidden" name="n" value="{{ nonce }}">
+  <p>Tell Claude why, so it can try something else:</p>
+  <textarea name="reason" rows="4"></textarea>
+  <input type="submit" value="Reject with this reason">
+</form>
+<a class="btn" href="/">Cancel</a>
+{% endblock %}
